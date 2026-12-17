@@ -47,6 +47,7 @@ import zed.rainxch.core.data.repository.AnnouncementsCacheStoreImpl
 import zed.rainxch.core.data.repository.AnnouncementsRepositoryImpl
 import zed.rainxch.core.data.repository.BrowseFilterStoreImpl
 import zed.rainxch.core.data.repository.CacheRepositoryImpl
+import zed.rainxch.core.data.repository.DescriptionTranslatorImpl
 import zed.rainxch.core.data.repository.ExternalImportRepositoryImpl
 import zed.rainxch.core.data.repository.FavouritesRepositoryImpl
 import zed.rainxch.core.data.repository.HiddenReposRepositoryImpl
@@ -57,6 +58,7 @@ import zed.rainxch.core.data.repository.RateLimitRepositoryImpl
 import zed.rainxch.core.data.repository.ReviewsRepositoryImpl
 import zed.rainxch.core.data.repository.SeenReposRepositoryImpl
 import zed.rainxch.core.data.repository.StarredRepositoryImpl
+import zed.rainxch.core.data.repository.TranslationRepositoryImpl
 import zed.rainxch.core.data.repository.TweaksRepositoryImpl
 import zed.rainxch.core.data.repository.UserSessionRepositoryImpl
 import zed.rainxch.core.data.services.BuildKonfigAppVersionInfo
@@ -73,6 +75,7 @@ import zed.rainxch.core.domain.repository.AnnouncementsCacheStore
 import zed.rainxch.core.domain.repository.AnnouncementsRepository
 import zed.rainxch.core.domain.repository.BrowseFilterStore
 import zed.rainxch.core.domain.repository.CacheRepository
+import zed.rainxch.core.domain.repository.DescriptionTranslator
 import zed.rainxch.core.domain.repository.ExternalImportRepository
 import zed.rainxch.core.domain.repository.FavouritesRepository
 import zed.rainxch.core.domain.repository.HiddenReposRepository
@@ -84,6 +87,7 @@ import zed.rainxch.core.domain.repository.RateLimitRepository
 import zed.rainxch.core.domain.repository.ReviewsRepository
 import zed.rainxch.core.domain.repository.SeenReposRepository
 import zed.rainxch.core.domain.repository.StarredRepository
+import zed.rainxch.core.domain.repository.TranslationRepository
 import zed.rainxch.core.domain.repository.TweaksRepository
 import zed.rainxch.core.domain.repository.UserSessionRepository
 import zed.rainxch.core.domain.system.AppVersionInfo
@@ -166,6 +170,23 @@ val coreModule =
             TweaksRepositoryImpl(
                 ksafe = get(qualifier = named("prefs")),
                 legacyDataStore = get(),
+            )
+        }
+
+        single<TranslationRepository> {
+            TranslationRepositoryImpl(
+                localizationManager = get(),
+                clientProvider = get(),
+                tweaksRepository = get(),
+            )
+        }
+
+        single<DescriptionTranslator> {
+            DescriptionTranslatorImpl(
+                translationRepository = get(),
+                tweaksRepository = get(),
+                cacheManager = get(),
+                appScope = get(),
             )
         }
 

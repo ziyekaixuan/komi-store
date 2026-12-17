@@ -59,6 +59,7 @@ import zed.rainxch.core.domain.model.repository.DiscoveryPlatform
 import zed.rainxch.core.domain.utils.PlatformRelease
 import zed.rainxch.core.presentation.components.GitHubStoreImage
 import zed.rainxch.core.presentation.components.InstalledAppIcon
+import zed.rainxch.core.presentation.components.cards.rememberTranslatedDescription
 import zed.rainxch.core.presentation.components.chips.KomiChip
 import zed.rainxch.core.presentation.components.chips.KomiChipKind
 import zed.rainxch.core.presentation.components.chips.KomiChipSize
@@ -210,7 +211,9 @@ private fun HeaderBody(
             }
         }
         KomiText(
-            text = repository.description ?: stringResource(Res.string.no_description),
+            text =
+                repository.description?.let { rememberTranslatedDescription(it) }
+                    ?: stringResource(Res.string.no_description),
             role = KomiTextRole.Body,
             color = personality.colors.onSurfaceVariant,
         )

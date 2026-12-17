@@ -195,7 +195,7 @@
             android:name="zed.rainxch.core.data.services.DownloadCancelReceiver"
             android:exported="false">
             <intent-filter>
-                <action android:name="zed.rainxch.githubstore.action.CANCEL_DOWNLOAD" />
+                <action android:name="io.github.ziyekaixuan.komistore.action.CANCEL_DOWNLOAD" />
             </intent-filter>
         </receiver>
 

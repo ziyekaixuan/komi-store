@@ -178,7 +178,7 @@ fun KomiRepoCard(
             }
 
             KomiText(
-                text = description,
+                text = rememberTranslatedDescription(description),
                 role = KomiTextRole.Body,
                 color = colors.onSurface,
                 maxLines = 2,

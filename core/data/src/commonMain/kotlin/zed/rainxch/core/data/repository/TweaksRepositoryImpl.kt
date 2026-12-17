@@ -343,7 +343,7 @@ class TweaksRepositoryImpl(
         }
     }
 
-    override fun getAutoTranslateEnabled(): Flow<Boolean> = gatedGetFlow(K_AUTO_TRANSLATE_ENABLED, false)
+    override fun getAutoTranslateEnabled(): Flow<Boolean> = gatedGetFlow(K_AUTO_TRANSLATE_ENABLED, true)
 
     override suspend fun setAutoTranslateEnabled(enabled: Boolean) {
         migrationDeferred.await()
