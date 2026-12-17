@@ -61,6 +61,8 @@ data class TweaksState(
     val isHideSeenEnabled: Boolean = false,
     val isScrollbarEnabled: Boolean = false,
     val contentWidth: ContentWidth = ContentWidth.COMPACT,
+    val descriptionFontScalePercent: Int = 100,
+    val detailFontScalePercent: Int = 100,
     val displayModeId: Int = SYSTEM_DEFAULT_DISPLAY_MODE_ID,
     val translationProvider: TranslationProvider = TranslationProvider.Default,
     val draftTranslationProvider: TranslationProvider? = null,

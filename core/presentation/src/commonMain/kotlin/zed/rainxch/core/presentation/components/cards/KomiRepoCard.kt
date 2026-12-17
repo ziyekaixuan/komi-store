@@ -177,14 +177,16 @@ fun KomiRepoCard(
                 }
             }
 
-            KomiText(
-                text = rememberTranslatedDescription(description),
-                role = KomiTextRole.Body,
-                color = colors.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = gap),
-            )
+            zed.rainxch.core.presentation.components.text.DescriptionFontScale {
+                KomiText(
+                    text = rememberTranslatedDescription(description),
+                    role = KomiTextRole.Body,
+                    color = colors.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = gap),
+                )
+            }
 
             if (compact && (platforms.isNotEmpty() || feed != KomiRepoCardFeed.Plain)) {
                 Row(

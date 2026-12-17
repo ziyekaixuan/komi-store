@@ -148,6 +148,7 @@ fun MarkdownContent(
         githubStoreMarkdownComponents(imageTransformer, isDark)
     }
 
+    zed.rainxch.core.presentation.components.text.DetailFontScale {
     CompositionLocalProvider(LocalContentColor provides personalityColors.onBackground) {
         Column(modifier = modifier) {
             ProgressiveMarkdown(
@@ -166,6 +167,7 @@ fun MarkdownContent(
                 rawKey = rawMarkdown,
             )
         }
+    }
     }
 }
 

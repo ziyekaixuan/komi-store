@@ -159,6 +159,7 @@ private fun MarkdownViewerScreen(
                                     onClearTranslation = onClearTranslation,
                                     onOpenInternalMarkdown = onNavigateToMarkdownViewer,
                                 ) {
+                                    zed.rainxch.core.presentation.components.text.DetailFontScale {
                                     Markdown(
                                         content = chunk,
                                         colors = colors,
@@ -167,6 +168,7 @@ private fun MarkdownViewerScreen(
                                         components = components,
                                         modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
                                     )
+                                    }
                                 }
                             }
                         } else {

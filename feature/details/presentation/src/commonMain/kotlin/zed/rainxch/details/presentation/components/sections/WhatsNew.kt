@@ -191,6 +191,7 @@ private fun ExpandableMarkdownContent(
                         else -> Modifier
                     },
             ) {
+                zed.rainxch.core.presentation.components.text.DetailFontScale {
                 ProgressiveMarkdown(
                     isExpanded = isExpanded,
                     fullChunks = fullChunks,
@@ -206,6 +207,7 @@ private fun ExpandableMarkdownContent(
                     collapsedHeightPx = collapsedHeightPx,
                     rawKey = raw,
                 )
+                }
             }
 
             if (!isExpanded && needsExpansion) {

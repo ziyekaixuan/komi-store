@@ -36,6 +36,9 @@ import zed.rainxch.core.domain.model.installation.InstallerType
 import zed.rainxch.core.domain.model.repository.DiscoveryPlatform
 import zed.rainxch.core.domain.model.settings.AppLanguages
 import zed.rainxch.core.domain.model.settings.TranslationProvider
+import zed.rainxch.core.domain.repository.FONT_SCALE_PERCENT_DEFAULT
+import zed.rainxch.core.domain.repository.FONT_SCALE_PERCENT_MAX
+import zed.rainxch.core.domain.repository.FONT_SCALE_PERCENT_MIN
 import zed.rainxch.core.domain.repository.SYSTEM_DEFAULT_DISPLAY_MODE_ID
 import zed.rainxch.core.domain.repository.TweaksRepository
 
@@ -262,6 +265,24 @@ class TweaksRepositoryImpl(
     override suspend fun setContentWidth(width: ContentWidth) {
         migrationDeferred.await()
         ksafe.safePut(K_CONTENT_WIDTH, width.name)
+    }
+
+    override fun getDescriptionFontScalePercent(): Flow<Int> =
+        gatedGetFlow(K_DESCRIPTION_FONT_SCALE_PERCENT, FONT_SCALE_PERCENT_DEFAULT)
+            .map { it.coerceIn(FONT_SCALE_PERCENT_MIN, FONT_SCALE_PERCENT_MAX) }
+
+    override suspend fun setDescriptionFontScalePercent(percent: Int) {
+        migrationDeferred.await()
+        ksafe.safePut(K_DESCRIPTION_FONT_SCALE_PERCENT, percent.coerceIn(FONT_SCALE_PERCENT_MIN, FONT_SCALE_PERCENT_MAX))
+    }
+
+    override fun getDetailFontScalePercent(): Flow<Int> =
+        gatedGetFlow(K_DETAIL_FONT_SCALE_PERCENT, FONT_SCALE_PERCENT_DEFAULT)
+            .map { it.coerceIn(FONT_SCALE_PERCENT_MIN, FONT_SCALE_PERCENT_MAX) }
+
+    override suspend fun setDetailFontScalePercent(percent: Int) {
+        migrationDeferred.await()
+        ksafe.safePut(K_DETAIL_FONT_SCALE_PERCENT, percent.coerceIn(FONT_SCALE_PERCENT_MIN, FONT_SCALE_PERCENT_MAX))
     }
 
     override fun getTranslationProvider(): Flow<TranslationProvider> =
@@ -620,6 +641,8 @@ class TweaksRepositoryImpl(
         private const val K_STARRED_SORT_RULE = "starred_sort_rule"
         private const val K_FAVOURITES_SORT_RULE = "favourites_sort_rule"
         private const val K_CONTENT_WIDTH = "content_width"
+        private const val K_DESCRIPTION_FONT_SCALE_PERCENT = "description_font_scale_percent"
+        private const val K_DETAIL_FONT_SCALE_PERCENT = "detail_font_scale_percent"
         private const val K_CUSTOM_FORGE_HOSTS = "custom_forge_hosts"
     }
 }

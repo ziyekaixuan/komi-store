@@ -55,6 +55,14 @@ sealed interface TweaksAction {
         val width: ContentWidth,
     ) : TweaksAction
 
+    data class OnDescriptionFontScalePercentChanged(
+        val percent: Int,
+    ) : TweaksAction
+
+    data class OnDetailFontScalePercentChanged(
+        val percent: Int,
+    ) : TweaksAction
+
     data class OnDisplayModeSelected(
         val modeId: Int,
     ) : TweaksAction

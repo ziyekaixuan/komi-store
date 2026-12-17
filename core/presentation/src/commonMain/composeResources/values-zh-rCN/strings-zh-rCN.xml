@@ -474,6 +474,10 @@
     <string name="scrollbar_option_title">滚动条</string>
     <string name="scrollbar_option_description">在可滚动列表中显示滚动条（桌面）</string>
     <string name="content_width_title">内容宽度</string>
+    <string name="description_font_size_title">介绍字体大小</string>
+    <string name="description_font_size_description">卡片与详情页短简介（桌面）</string>
+    <string name="detail_font_size_title">详细内容字体大小</string>
+    <string name="detail_font_size_description">README 与更新说明正文（桌面）</string>
     <string name="content_width_description">详情页内容列的最大宽度（桌面）</string>
     <string name="content_width_compact">紧凑</string>
     <string name="content_width_wide">宽</string>

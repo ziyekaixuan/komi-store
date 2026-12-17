@@ -1,14 +1,26 @@
 package zed.rainxch.tweaks.presentation.components.sections
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import zed.rainxch.core.domain.isDesktop
 import zed.rainxch.core.domain.model.appearance.AppPersonality
 import zed.rainxch.core.domain.model.appearance.ContentWidth
 import zed.rainxch.core.domain.model.appearance.MangaPaperId
 import zed.rainxch.core.domain.repository.SYSTEM_DEFAULT_DISPLAY_MODE_ID
+import zed.rainxch.core.presentation.components.inputs.KomiSlider
 import zed.rainxch.core.presentation.components.inputs.KomiSwitch
+import zed.rainxch.core.presentation.components.text.KomiText
+import zed.rainxch.core.presentation.components.text.KomiTextRole
+import zed.rainxch.core.presentation.locals.LocalPersonality
 import zed.rainxch.core.presentation.components.overlays.KomiDropdown
 import zed.rainxch.core.presentation.components.overlays.KomiMenuItem
 import zed.rainxch.core.presentation.utils.displayName
@@ -194,7 +206,6 @@ fun appearanceSectionContent(
             SettingsRow(
                 title = stringResource(Res.string.content_width_title),
                 subtitle = stringResource(Res.string.content_width_description),
-                last = true,
                 trailing = {
                     KomiSegmented(
                         selected = state.contentWidth,
@@ -204,6 +215,58 @@ fun appearanceSectionContent(
                     )
                 },
             )
+
+            FontSizeSlider(
+                title = stringResource(Res.string.description_font_size_title),
+                description = stringResource(Res.string.description_font_size_description),
+                percent = state.descriptionFontScalePercent,
+                onPercentChange = { onAction(TweaksAction.OnDescriptionFontScalePercentChanged(it)) },
+            )
+
+            FontSizeSlider(
+                title = stringResource(Res.string.detail_font_size_title),
+                description = stringResource(Res.string.detail_font_size_description),
+                percent = state.detailFontScalePercent,
+                onPercentChange = { onAction(TweaksAction.OnDetailFontScalePercentChanged(it)) },
+            )
         }
+    }
+}
+
+@Composable
+private fun FontSizeSlider(
+    title: String,
+    description: String,
+    percent: Int,
+    onPercentChange: (Int) -> Unit,
+) {
+    Column(modifier = Modifier.padding(start = 15.dp, end = 15.dp, top = 4.dp, bottom = 12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                KomiText(
+                    text = title,
+                    role = KomiTextRole.CardTitle,
+                    color = LocalPersonality.current.colors.onSurface,
+                )
+                KomiText(
+                    text = description,
+                    role = KomiTextRole.Caption,
+                    color = LocalPersonality.current.colors.onSurfaceVariant,
+                )
+            }
+            KomiText(
+                text = "$percent%",
+                role = KomiTextRole.CardTitle,
+                color = LocalPersonality.current.colors.primary,
+            )
+        }
+        Spacer(Modifier.height(6.dp))
+        KomiSlider(
+            value = percent.toFloat(),
+            onValueChange = { v -> onPercentChange(v.roundToInt()) },
+            steps = 13,
+            valueRange = 80f..150f,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }

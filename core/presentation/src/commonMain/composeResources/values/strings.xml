@@ -736,6 +736,10 @@
     <string name="scrollbar_option_description">Show scrollbar on scrollable lists (desktop)</string>
 
     <string name="content_width_title">Content width</string>
+    <string name="description_font_size_title">Description font size</string>
+    <string name="description_font_size_description">Card and header descriptions (desktop)</string>
+    <string name="detail_font_size_title">Detail font size</string>
+    <string name="detail_font_size_description">README and release notes text (desktop)</string>
     <string name="repo_layout_title">Repository layout</string>
     <string name="repo_layout_list">List</string>
     <string name="repo_layout_grid">Grid</string>

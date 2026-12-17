@@ -116,6 +116,7 @@ class TweaksViewModel(
                     loadHideSeenEnabled()
                     loadScrollbarEnabled()
                     loadContentWidth()
+                    loadFontScalePercents()
                     loadDisplayModeId()
                     loadTranslationSettings()
                     loadAppLanguage()
@@ -489,6 +490,19 @@ class TweaksViewModel(
         }
     }
 
+    private fun loadFontScalePercents() {
+        viewModelScope.launch {
+            tweaksRepository.getDescriptionFontScalePercent().collect { percent ->
+                _state.update { it.copy(descriptionFontScalePercent = percent) }
+            }
+        }
+        viewModelScope.launch {
+            tweaksRepository.getDetailFontScalePercent().collect { percent ->
+                _state.update { it.copy(detailFontScalePercent = percent) }
+            }
+        }
+    }
+
     private fun loadDisplayModeId() {
         viewModelScope.launch {
             tweaksRepository.getDisplayModeId().collect { modeId ->
@@ -666,6 +680,20 @@ class TweaksViewModel(
             is TweaksAction.OnContentWidthSelected -> {
                 viewModelScope.launch {
                     tweaksRepository.setContentWidth(action.width)
+                }
+            }
+
+            is TweaksAction.OnDescriptionFontScalePercentChanged -> {
+                _state.update { it.copy(descriptionFontScalePercent = action.percent) }
+                viewModelScope.launch {
+                    tweaksRepository.setDescriptionFontScalePercent(action.percent)
+                }
+            }
+
+            is TweaksAction.OnDetailFontScalePercentChanged -> {
+                _state.update { it.copy(detailFontScalePercent = action.percent) }
+                viewModelScope.launch {
+                    tweaksRepository.setDetailFontScalePercent(action.percent)
                 }
             }
 

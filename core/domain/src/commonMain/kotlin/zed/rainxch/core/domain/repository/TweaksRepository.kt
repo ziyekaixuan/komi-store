@@ -93,6 +93,14 @@ interface TweaksRepository {
 
     suspend fun setContentWidth(width: ContentWidth)
 
+    fun getDescriptionFontScalePercent(): Flow<Int>
+
+    suspend fun setDescriptionFontScalePercent(percent: Int)
+
+    fun getDetailFontScalePercent(): Flow<Int>
+
+    suspend fun setDetailFontScalePercent(percent: Int)
+
     fun getTranslationProvider(): Flow<TranslationProvider>
 
     suspend fun setTranslationProvider(provider: TranslationProvider)
@@ -213,3 +221,7 @@ interface TweaksRepository {
 
 // Matches WindowManager.LayoutParams.preferredDisplayModeId: 0 leaves the system in charge.
 const val SYSTEM_DEFAULT_DISPLAY_MODE_ID = 0
+
+const val FONT_SCALE_PERCENT_MIN = 80
+const val FONT_SCALE_PERCENT_MAX = 150
+const val FONT_SCALE_PERCENT_DEFAULT = 100

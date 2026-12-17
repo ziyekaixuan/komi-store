@@ -210,13 +210,15 @@ private fun HeaderBody(
                 LastPush(repository = repository)
             }
         }
-        KomiText(
-            text =
-                repository.description?.let { rememberTranslatedDescription(it) }
-                    ?: stringResource(Res.string.no_description),
-            role = KomiTextRole.Body,
-            color = personality.colors.onSurfaceVariant,
-        )
+        zed.rainxch.core.presentation.components.text.DescriptionFontScale {
+            KomiText(
+                text =
+                    repository.description?.let { rememberTranslatedDescription(it) }
+                        ?: stringResource(Res.string.no_description),
+                role = KomiTextRole.Body,
+                color = personality.colors.onSurfaceVariant,
+            )
+        }
         chips()
     }
 }
