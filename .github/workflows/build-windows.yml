@@ -1,0 +1,83 @@
+name: Build Windows x64
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - build-windows
+
+permissions:
+  contents: write
+
+env:
+  JAVA_VERSION: '21'
+  JAVA_DISTRIBUTION: 'temurin'
+  GRADLE_OPTS: >-
+    -Dorg.gradle.daemon=false
+    -Dorg.gradle.parallel=true
+    -Dorg.gradle.caching=true
+    -Dorg.gradle.vfs.watch=false
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: ${{ env.JAVA_DISTRIBUTION }}
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Windows installers (EXE & MSI) and portable app-image
+        shell: bash
+        run: |
+          set -euo pipefail
+          retry() {
+            local n=1 max=3 delay=5
+            while true; do
+              echo "Attempt #$n: $*"
+              "$@" && break
+              [ $n -ge $max ] && { echo "Failed after $n attempts."; return 1; }
+              n=$((n+1)); echo "Retrying in ${delay}s..."; sleep $delay; delay=$((delay*2))
+            done
+          }
+          retry ./gradlew :composeApp:packageExe :composeApp:packageMsi :composeApp:createDistributable
+
+      - name: Stage installers and portable zip
+        shell: pwsh
+        run: |
+          $line = (Select-String -Path 'gradle/libs.versions.toml' -Pattern 'projectVersionName' | Select-Object -First 1).Line
+          $version = [regex]::Match($line, '"(.*?)"').Groups[1].Value
+          if ([string]::IsNullOrWhiteSpace($version)) { Write-Error "Could not read projectVersionName"; exit 1 }
+          New-Item -ItemType Directory -Force -Path windows-out | Out-Null
+          Copy-Item composeApp/build/compose/binaries/main/exe/*.exe windows-out/
+          Copy-Item composeApp/build/compose/binaries/main/msi/*.msi windows-out/
+          $appDir = "composeApp/build/compose/binaries/main/app/Komi-Store"
+          if (-not (Test-Path $appDir)) { $appDir = "composeApp/build/compose/binaries/main/app-image/Komi-Store" }
+          if (-not (Test-Path $appDir)) { Write-Error "app-image directory not found"; exit 1 }
+          Compress-Archive -Path $appDir -DestinationPath "windows-out/Komi-Store-$version-windows-x64-portable.zip" -Force
+          Get-ChildItem windows-out | Format-List Name, Length
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          path: windows-out/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Attach to release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          VERSION=$(grep 'projectVersionName' gradle/libs.versions.toml | head -1 | sed 's/.*= *"\(.*\)"/\1/')
+          gh release upload "v$VERSION" windows-out/* --clobber --repo "$GITHUB_REPOSITORY"
