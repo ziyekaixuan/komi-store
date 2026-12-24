@@ -336,7 +336,7 @@ class GithubStoreApp : Application() {
     }
 
     companion object {
-        private const val SELF_REPO_ID = 1101281251L
+        private const val SELF_REPO_ID = 1500078698L
         private const val SELF_SHA256_FINGERPRINT =
             @Suppress("ktlint:standard:max-line-length")
             "7B:41:E9:9E:C2:CD:94:B2:EC:83:38:AD:A1:E5:73:C5:30:30:68:C7:6F:3C:47:4E:C4:A3:2B:B3:05:47:F0:02"

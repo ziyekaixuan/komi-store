@@ -1,6 +1,8 @@
 package zed.rainxch.core.data.repository
 
 import io.ktor.client.HttpClient
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -8,6 +10,7 @@ import kotlinx.serialization.json.Json
 import zed.rainxch.core.data.network.TranslationClientProvider
 import zed.rainxch.core.data.services.LocalizationManager
 import zed.rainxch.core.data.translation.DeeplTranslator
+import zed.rainxch.core.data.translation.EdgeTranslator
 import zed.rainxch.core.data.translation.GoogleTranslator
 import zed.rainxch.core.data.translation.LibreTranslator
 import zed.rainxch.core.data.translation.MicrosoftTranslator
@@ -36,6 +39,9 @@ class TranslationRepositoryImpl(
     private val googleTranslator: GoogleTranslator =
         GoogleTranslator(httpClient = { httpClient }, json = json)
 
+    private val edgeTranslator: EdgeTranslator =
+        EdgeTranslator(httpClient = { httpClient }, json = json)
+
     private val cacheMutex = Mutex()
     private val cache = LinkedHashMap<CacheKey, CachedTranslation>(MAX_CACHE_SIZE, 0.75f, true)
 
@@ -56,17 +62,45 @@ class TranslationRepositoryImpl(
 
         val protection = protectFromTranslation(text)
 
-        val translator = resolveTranslator()
+        val provider = tweaksRepository.getTranslationProvider().first()
+        val translator = resolveTranslator(provider)
         val chunks = chunkText(protection.maskedText, translator.maxChunkSize)
         val translatedParts = mutableListOf<Pair<String, String>>()
         var detectedLang: String? = null
+        var translatedChunks = 0
+        var lastFailure: Exception? = null
 
-        for ((chunkText, delimiter) in chunks) {
-            val response = translator.translate(chunkText, targetLanguage, sourceLanguage)
-            translatedParts.add(response.translatedText to delimiter)
-            if (detectedLang == null) {
-                detectedLang = response.detectedSourceLanguage
+        for ((index, chunk) in chunks.withIndex()) {
+            val (chunkText, delimiter) = chunk
+            if (chunkText.isBlank()) {
+                translatedParts.add(chunkText to delimiter)
+                continue
             }
+            if (index > 0) delay(CHUNK_DELAY_MS)
+            try {
+                val response =
+                    translateChunk(
+                        translator = translator,
+                        provider = provider,
+                        text = chunkText,
+                        targetLanguage = targetLanguage,
+                        sourceLanguage = sourceLanguage,
+                    )
+                translatedParts.add(response.translatedText to delimiter)
+                translatedChunks++
+                if (detectedLang == null) {
+                    detectedLang = response.detectedSourceLanguage
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                lastFailure = e
+                translatedParts.add(chunkText to delimiter)
+            }
+        }
+
+        if (translatedChunks == 0 && chunks.any { it.first.isNotBlank() }) {
+            throw lastFailure ?: RuntimeException("Translation failed")
         }
 
         val joined =
@@ -89,6 +123,30 @@ class TranslationRepositoryImpl(
             cache[cacheKey] = CachedTranslation(result)
         }
         return result
+    }
+
+    private suspend fun translateChunk(
+        translator: Translator,
+        provider: TranslationProvider,
+        text: String,
+        targetLanguage: String,
+        sourceLanguage: String,
+    ): TranslationResult {
+        try {
+            return translator.translate(text, targetLanguage, sourceLanguage)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (provider != TranslationProvider.GOOGLE) throw e
+            delay(RETRY_DELAY_MS)
+            try {
+                return translator.translate(text, targetLanguage, sourceLanguage)
+            } catch (retryFailure: CancellationException) {
+                throw retryFailure
+            } catch (_: Exception) {
+                return edgeTranslator.translate(text, targetLanguage, sourceLanguage)
+            }
+        }
     }
 
     private fun protectFromTranslation(text: String): TranslationProtection {
@@ -169,8 +227,7 @@ class TranslationRepositoryImpl(
 
     override fun getDeviceLanguageCode(): String = localizationManager.getPrimaryLanguageCode()
 
-    private suspend fun resolveTranslator(): Translator {
-        val provider = tweaksRepository.getTranslationProvider().first()
+    private suspend fun resolveTranslator(provider: TranslationProvider): Translator {
         return when (provider) {
             TranslationProvider.GOOGLE -> {
                 googleTranslator
@@ -293,6 +350,8 @@ class TranslationRepositoryImpl(
         private const val CACHE_TTL_MS = 30 * 60 * 1000L
 
         private const val LIBRE_TRANSLATE_DEFAULT_URL = "https://translate.disroot.org"
+        private const val CHUNK_DELAY_MS = 150L
+        private const val RETRY_DELAY_MS = 800L
     }
 
     @OptIn(ExperimentalTime::class)
